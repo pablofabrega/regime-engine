@@ -70,7 +70,24 @@ class MacroDataFetcher:
             or (end > cached.index.max().date())
         )
         if needs_fetch:
-            fresh = self._fetch_full(series_id)
+            try:
+                fresh = self._fetch_full(series_id)
+            except Exception as exc:
+                # FRED unreachable/timing out. If we already have cached data,
+                # degrade to the stale cache (spec: "stale cache → surface
+                # warning") rather than failing the whole request. Only when we
+                # have nothing cached do we propagate the error to the caller.
+                if cached is not None and not cached.empty:
+                    logger.warning(
+                        "FRED fetch failed for %s (%s) — serving stale cache "
+                        "through %s",
+                        series_id,
+                        exc,
+                        cached.index.max().date(),
+                    )
+                    fresh = pd.Series(dtype=float, name=series_id)
+                else:
+                    raise
             if not fresh.empty:
                 self._write(path, fresh.to_frame(name=series_id))
                 cached = fresh
@@ -86,7 +103,9 @@ class MacroDataFetcher:
 
     # --- internals ---
 
-    @retry(reraise=True, stop=stop_after_attempt(3), wait=wait_exponential(min=1, max=10))
+    # Fail relatively fast (2 attempts) so a slow/unreachable FRED degrades to
+    # the stale cache quickly rather than hanging a request for minutes.
+    @retry(reraise=True, stop=stop_after_attempt(2), wait=wait_exponential(min=1, max=4))
     def _fetch_full(self, series_id: str) -> pd.Series:
         if self._api_key:
             return self._fetch_via_fredapi(series_id)
@@ -109,7 +128,7 @@ class MacroDataFetcher:
             f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}"
             f"&cosd=1990-01-01&coed=2030-12-31"
         )
-        resp = httpx.get(url, timeout=30.0, headers={"User-Agent": "regime-engine/0.1"})
+        resp = httpx.get(url, timeout=12.0, headers={"User-Agent": "regime-engine/0.1"})
         resp.raise_for_status()
         from io import StringIO
 
