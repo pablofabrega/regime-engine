@@ -6,15 +6,15 @@
 
 ---
 
-You are a senior staff engineer and quantitative researcher. Build a polished, production-quality portfolio project called:
+You are a senior staff engineer and quantitative researcher. Build a polished, production-quality application called:
 
 Regime-Aware Risk and Allocation Platform
 
 ## Goal
-A full-stack application that detects the current market regime using real market and macro data, evaluates portfolio risk conditional on that regime, and generates explainable rebalancing recommendations. The product should be useful for someone managing a personal or model portfolio and should showcase strong engineering and quantitative thinking.
+A full-stack application that detects the current market regime using real market and macro data, evaluates portfolio risk conditional on that regime, and generates explainable rebalancing recommendations. The product should be useful for someone managing a personal or model portfolio and should demonstrate strong engineering and quantitative thinking.
 
-## Recruiting context
-This is a flagship recruiting project for a CS student targeting new-grad quant research, SWE, and consulting roles. The code will be shown in interviews. Optimize for polished demoability, clear architecture, and interview-friendly explanations. Avoid overclaiming predictive power — every method must be explainable from first principles and compared honestly against simpler baselines. The quant methods must be correct and defensible, not just impressive-sounding.
+## Design principles
+Optimize for clear architecture and a polished, demoable end-to-end product. Avoid overclaiming predictive power — every method must be explainable from first principles and compared honestly against simpler baselines. The quant methods must be correct and defensible, not just impressive-sounding.
 
 ## Core user questions this answers
 1. What market regime are we in right now, and why?
@@ -151,7 +151,7 @@ Implementation requirements — read carefully:
     emission means and covariances: the feature distribution in each state
     Viterbi: the globally most likely state sequence given observations
     forward-backward: posterior marginals P(state_t | all observations)
-  This code will appear on screen during quant interviews. Make it interview-readable.
+  Keep this code readable and heavily commented — it is the quantitative core of the project.
 
 Validation requirement:
 Before proceeding to modules 4+, print a regime assignment table showing:
@@ -262,7 +262,7 @@ Walk-forward requirement (non-negotiable):
   At each point in time t, the regime model may only use data available up to t-1.
   The HMM must be retrained or incrementally updated using only historical data.
   Add an assertion at the start of each backtest step: assert all training data indices < t
-  Lookahead bias is the first thing a quant interviewer will ask about.
+  Lookahead bias is the most common and most serious error in backtesting — guard against it explicitly.
 
 Performance metrics:
   - Cumulative return
@@ -380,11 +380,6 @@ README must include:
 - Tradeoffs and limitations
 - Future work
 
-Include a section titled exactly: "How to explain this project in interviews"
-  - SWE version: provider abstraction, feature pipeline, API design, walk-forward backtest enforcement
-  - Quant version: Ledoit-Wolf shrinkage, posterior blending, Viterbi vs forward-backward, walk-forward lookahead assertion, Fama-French decomposition
-  - Consulting version: the three core user questions, regime-conditioned risk framing, recommendation rationale engine, methodology page
-
 ---
 
 ## Deliverables
@@ -397,7 +392,6 @@ Include a section titled exactly: "How to explain this project in interviews"
 - Seeded demo data: four preset portfolios with pre-run backtest and risk results
 - README with Mermaid architecture diagram
 - Demo script: 3–5 minute walkthrough narrative
-- Resume bullets (3 each for SWE, quant, consulting)
 - Repo tree at end
 
 ---
@@ -425,7 +419,7 @@ Phase 3 — product polish:
 14. Remaining frontend pages
 15. Methodology page
 16. Explainability tooltips throughout UI
-17. Tests, README, demo script, resume bullets
+17. Tests, README, demo script
 
 Do not proceed to phase 2 until the baseline regime classifier correctly identifies all four validation periods.
 Do not proceed to phase 3 until the HMM validation report passes and walk-forward assertions are in place.
