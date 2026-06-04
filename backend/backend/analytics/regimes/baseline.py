@@ -54,7 +54,8 @@ BASELINE_REQUIRED_FEATURES = ["vol_20d_z", "vix_z", "drawdown_63d_z"]
 @dataclass
 class ThresholdConfig:
     crisis_vol_z: float = 1.5
-    crisis_drawdown_z: float = 1.0   # drawdown_z > 1 means current DD is >1σ worse than trailing-year norm
+    # drawdown_z > 1 means current DD is >1σ worse than the trailing-year norm
+    crisis_drawdown_z: float = 1.0
     elevated_vol_z: float = 0.5
     elevated_credit_z: float = 1.0
 
@@ -135,7 +136,7 @@ class KMeansClassifier:
         self.random_state = random_state
         self.artifacts: KMeansArtifacts | None = None
 
-    def fit(self, features: pd.DataFrame) -> "KMeansClassifier":
+    def fit(self, features: pd.DataFrame) -> KMeansClassifier:
         x = features[BASELINE_FEATURES].dropna()
         if len(x) < 50:
             raise RuntimeError(f"Too few rows to fit K-means: {len(x)}")

@@ -14,8 +14,8 @@ import pytest
 
 from backend.analytics.features.pipeline import (
     FEATURE_COLUMNS,
-    FeatureInputs,
     ZSCORE_WINDOW,
+    FeatureInputs,
     build_features,
     feature_drawdown_63d,
     feature_momentum_20d,

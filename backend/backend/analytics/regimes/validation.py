@@ -45,7 +45,9 @@ VALIDATION_WINDOWS: list[ValidationWindow] = [
     ValidationWindow("2008 GFC", date(2008, 9, 1), date(2008, 11, 30), "crisis"),
     ValidationWindow("2020 COVID crash", date(2020, 2, 15), date(2020, 4, 30), "crisis"),
     ValidationWindow("2022 bear", date(2022, 1, 1), date(2022, 12, 31), "elevated_or_crisis"),
-    ValidationWindow("Q4 2018 volmageddon", date(2018, 10, 1), date(2018, 12, 31), "elevated_or_crisis"),
+    ValidationWindow(
+        "Q4 2018 volmageddon", date(2018, 10, 1), date(2018, 12, 31), "elevated_or_crisis"
+    ),
 ]
 
 
@@ -117,7 +119,9 @@ def print_report(df: pd.DataFrame) -> None:
 
 
 def main() -> int:
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s — %(message)s")
+    logging.basicConfig(
+        level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s — %(message)s"
+    )
     fb = FeatureBuilder()
     start = date(2005, 1, 1)
     end = date(2026, 4, 1)

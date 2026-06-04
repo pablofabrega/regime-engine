@@ -38,7 +38,9 @@ class YFinanceProvider(DataProvider):
     def fetch_ohlcv(self, ticker: str, start: date, end: date) -> pd.DataFrame:
         import yfinance as yf
 
-        logger.info("yfinance fetch", extra={"ticker": ticker, "start": str(start), "end": str(end)})
+        logger.info(
+            "yfinance fetch", extra={"ticker": ticker, "start": str(start), "end": str(end)}
+        )
         try:
             raw = yf.download(
                 ticker,

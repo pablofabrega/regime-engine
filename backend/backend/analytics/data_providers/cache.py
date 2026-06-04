@@ -115,7 +115,9 @@ class HistoricalDataFetcher:
             df.index.freq = None
             return df.sort_index()
         except Exception as exc:
-            logger.warning("cache read failed, ignoring", extra={"path": str(path), "err": str(exc)})
+            logger.warning(
+                "cache read failed, ignoring", extra={"path": str(path), "err": str(exc)}
+            )
             return None
 
     def _write(self, path: Path, df: pd.DataFrame) -> None:

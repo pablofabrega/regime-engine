@@ -10,10 +10,10 @@ Keeping labels consistent lets the UI overlay baseline vs HMM on the same axis.
 
 from __future__ import annotations
 
-from enum import Enum
+from enum import StrEnum
 
 
-class Regime(str, Enum):
+class Regime(StrEnum):
     RISK_ON = "risk_on"
     ELEVATED = "elevated"
     CRISIS = "crisis"

@@ -3,11 +3,8 @@
 from __future__ import annotations
 
 import json
-from datetime import date
 
 import numpy as np
-import pandas as pd
-import pytest
 
 from backend.analytics.data_providers.cache import HistoricalDataFetcher
 from backend.analytics.portfolio.analytics import PortfolioAnalytics
@@ -17,7 +14,9 @@ from backend.analytics.portfolio.loader import Holding, PortfolioLoader
 def test_load_from_json_validates_and_tags(fake_provider, sample_ohlcv):
     # Fake provider only knows SPY. Unknown tickers should be skipped with reason.
     loader = PortfolioLoader(provider=fake_provider)
-    payload = json.dumps({"SPY": {"quantity": 10, "cost_basis": 400}, "DOES_NOT_EXIST": {"quantity": 5}})
+    payload = json.dumps(
+        {"SPY": {"quantity": 10, "cost_basis": 400}, "DOES_NOT_EXIST": {"quantity": 5}}
+    )
     loaded = loader.from_json(payload)
     assert len(loaded.holdings) == 1
     assert loaded.holdings[0].ticker == "SPY"
@@ -51,11 +50,13 @@ def test_daily_returns_are_no_lookahead(fake_provider, sample_ohlcv, tmp_path):
     """
     fetcher = HistoricalDataFetcher(provider=fake_provider, cache_dir=tmp_path)
     analytics = PortfolioAnalytics(fetcher=fetcher)
-    holdings = [Holding(ticker="SPY", quantity=10, cost_basis=None, sector="ETF", asset_class="Equity")]
+    holdings = [
+        Holding(ticker="SPY", quantity=10, cost_basis=None, sector="ETF", asset_class="Equity")
+    ]
     start = sample_ohlcv.index.min().date()
     end = sample_ohlcv.index.max().date()
     r = analytics.daily_returns(holdings, start, end)
-    # First row — weight is NaN (no prior day), so portfolio return is 0 after sum-aggregation on NaN.
+    # First row — weight is NaN (no prior day); portfolio return is 0 after NaN sum-aggregation.
     # Second row onward — equal the underlying returns.
     asset_r = sample_ohlcv["adj_close"].pct_change()
     # skip first two rows to avoid the weight-lag NaN

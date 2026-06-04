@@ -10,7 +10,11 @@ import logging
 import sys
 from contextvars import ContextVar
 
-from pythonjsonlogger import jsonlogger
+try:
+    # python-json-logger >= 3.1 moved the formatter to a `json` submodule.
+    from pythonjsonlogger.json import JsonFormatter
+except ImportError:  # older versions
+    from pythonjsonlogger.jsonlogger import JsonFormatter
 
 from backend.config import get_settings
 
@@ -29,7 +33,7 @@ def configure_logging() -> None:
     settings = get_settings()
     handler = logging.StreamHandler(sys.stdout)
     handler.addFilter(ContextFilter())
-    formatter = jsonlogger.JsonFormatter(
+    formatter = JsonFormatter(
         "%(asctime)s %(levelname)s %(name)s %(message)s %(request_id)s %(portfolio_id)s"
     )
     handler.setFormatter(formatter)

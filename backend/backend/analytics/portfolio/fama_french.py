@@ -30,8 +30,8 @@ FactorFitResult with:
   n_observations
   date_range (start, end)
 
-Interpretation in interviews
-----------------------------
+How to read these outputs
+-------------------------
   beta_Mkt ≈ 1       diversified equity; tracks SPX
   beta_Mkt < 1       defensive tilt (utilities, staples, bonds)
   beta_SMB > 0       small-cap tilt
@@ -51,7 +51,6 @@ from datetime import date
 from pathlib import Path
 
 import httpx
-import numpy as np
 import pandas as pd
 import statsmodels.api as sm
 

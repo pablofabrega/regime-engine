@@ -56,3 +56,9 @@ target-version = "py311"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "N"]
+
+[tool.ruff.lint.per-file-ignores]
+# FastAPI's dependency-injection idiom is `param = Query(...)` / `Depends(...)`
+# in argument defaults — B008 flags that as a call-in-default, which is a false
+# positive here.
+"backend/api/*.py" = ["B008"]

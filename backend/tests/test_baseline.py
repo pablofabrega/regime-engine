@@ -61,7 +61,11 @@ def test_kmeans_learns_three_clusters_and_labels_them() -> None:
     n_per = 400
     blocks = []
     for center_vol in (-1.0, 0.5, 2.0):
-        block = rng.normal(loc=[center_vol] * len(BASELINE_FEATURES), scale=0.2, size=(n_per, len(BASELINE_FEATURES)))
+        block = rng.normal(
+            loc=[center_vol] * len(BASELINE_FEATURES),
+            scale=0.2,
+            size=(n_per, len(BASELINE_FEATURES)),
+        )
         blocks.append(block)
     x = np.concatenate(blocks, axis=0)
     df = pd.DataFrame(x, columns=BASELINE_FEATURES)
