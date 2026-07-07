@@ -65,9 +65,9 @@ SLEEVE_DEFENSIVE = {"TLT": 0.50, "GLD": 0.30, "BND": 0.20}
 @dataclass
 class StrategyResult:
     name: str
-    equity: pd.Series                       # equity curve, starts at 1.0
-    returns: pd.Series                       # daily portfolio returns
-    weights: pd.DataFrame                    # held weights over time
+    equity: pd.Series  # equity curve, starts at 1.0
+    returns: pd.Series  # daily portfolio returns
+    weights: pd.DataFrame  # held weights over time
     metrics: dict[str, float]
     regime_conditional_sharpe: dict[str, float]
 
@@ -75,8 +75,8 @@ class StrategyResult:
 @dataclass
 class BacktestResult:
     strategies: dict[str, StrategyResult]
-    regime_labels: pd.Series                 # walk-forward hard regime per OOS day
-    posteriors: pd.DataFrame                 # walk-forward filtered posteriors
+    regime_labels: pd.Series  # walk-forward hard regime per OOS day
+    posteriors: pd.DataFrame  # walk-forward filtered posteriors
     notes: list[str] = field(default_factory=list)
 
 
@@ -151,12 +151,11 @@ def performance_metrics(
     rate; Calmar = annualized return / |max drawdown|; turnover is annualized."""
     n = len(returns)
     years = n / TRADING_DAYS if n else float("nan")
-    cum = float(equity.iloc[-1] / equity.iloc[0] - 1.0) if n else float("nan")
-    ann_ret = (
-        float((equity.iloc[-1] / equity.iloc[0]) ** (1.0 / years) - 1.0)
-        if years
-        else float("nan")
-    )
+    # The equity curve starts from initial capital of 1.0 and already includes
+    # day 0's return in equity.iloc[0], so cumulative/annualized return must be
+    # measured against 1.0 — dividing by equity.iloc[0] would drop the first day.
+    cum = float(equity.iloc[-1] - 1.0) if n else float("nan")
+    ann_ret = float(equity.iloc[-1] ** (1.0 / years) - 1.0) if years else float("nan")
     ann_vol = float(returns.std(ddof=1) * np.sqrt(TRADING_DAYS))
     rf = rf_daily.reindex(returns.index).ffill().fillna(0.0)
     excess = returns - rf
@@ -225,9 +224,7 @@ class WalkForwardRegime:
         posterior_chunks: list[pd.DataFrame] = []
         for i, r in enumerate(boundaries):
             next_r = (
-                boundaries[i + 1]
-                if i + 1 < len(boundaries)
-                else (oos_end + pd.Timedelta(days=1))
+                boundaries[i + 1] if i + 1 < len(boundaries) else (oos_end + pd.Timedelta(days=1))
             )
             # Train strictly on data before this boundary.
             model = HMMRegimeModel(
@@ -238,7 +235,7 @@ class WalkForwardRegime:
                 f"lookahead: HMM trained on {model._train_index.max()} >= boundary {r}"
             )
             # Filter forward over the prefix up to next_r; each row uses only past data.
-            filt = model.filtered_posteriors(features.loc[:next_r - pd.Timedelta(days=1)])
+            filt = model.filtered_posteriors(features.loc[: next_r - pd.Timedelta(days=1)])
             chunk = filt.loc[(filt.index >= r) & (filt.index < next_r)]
             posterior_chunks.append(chunk)
 
@@ -405,9 +402,7 @@ class Backtester:
             rf_annual = MacroDataFetcher().fetch("DGS3MO", feat_start, oos_end)
             if rf_annual.empty:
                 raise RuntimeError("DGS3MO returned no observations")
-            rf_daily = (
-                (rf_annual / 100.0 / TRADING_DAYS).reindex(index).ffill().fillna(0.0)
-            )
+            rf_daily = (rf_annual / 100.0 / TRADING_DAYS).reindex(index).ffill().fillna(0.0)
             return rf_daily, None
         except Exception as exc:
             logger.warning("risk-free series unavailable (%s) — Sharpe uses rf=0", exc)
