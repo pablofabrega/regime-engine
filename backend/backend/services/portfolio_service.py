@@ -98,8 +98,12 @@ class PortfolioService:
     def create(self, name: str, description: str, weights: dict[str, float]) -> Portfolio:
         total = sum(weights.values()) or 1.0
         holdings = [
-            PortfolioHolding(ticker=t.upper(), weight=w / total, sector=_tag(t.upper())[0],
-                             asset_class=_tag(t.upper())[1])
+            PortfolioHolding(
+                ticker=t.upper(),
+                weight=w / total,
+                sector=_tag(t.upper())[0],
+                asset_class=_tag(t.upper())[1],
+            )
             for t, w in weights.items()
         ]
         pid = uuid.uuid4().hex[:12]
@@ -111,8 +115,12 @@ class PortfolioService:
         p = self.get(portfolio_id)
         total = sum(weights.values()) or 1.0
         p.holdings = [
-            PortfolioHolding(ticker=t.upper(), weight=w / total, sector=_tag(t.upper())[0],
-                             asset_class=_tag(t.upper())[1])
+            PortfolioHolding(
+                ticker=t.upper(),
+                weight=w / total,
+                sector=_tag(t.upper())[0],
+                asset_class=_tag(t.upper())[1],
+            )
             for t, w in weights.items()
         ]
         return p
@@ -162,18 +170,27 @@ class PortfolioService:
             "name": p.name,
             "description": p.description,
             "holdings": [
-                {"ticker": h.ticker, "weight": h.weight, "sector": h.sector,
-                 "asset_class": h.asset_class}
+                {
+                    "ticker": h.ticker,
+                    "weight": h.weight,
+                    "sector": h.sector,
+                    "asset_class": h.asset_class,
+                }
                 for h in p.holdings
             ],
             "sector_weights": sector_weights,
             "conditional_vol_annual": cond_vol,
             "unconditional_vol_annual": uncond_vol,
             "current_regime_posterior": posterior,
-            "fama_french": None if ff is None else {
-                "alpha": ff.alpha, "alpha_tstat": ff.alpha_tstat,
-                "beta": ff.beta, "tstat": ff.tstat,
-                "r_squared": ff.r_squared, "n_observations": ff.n_observations,
+            "fama_french": None
+            if ff is None
+            else {
+                "alpha": ff.alpha,
+                "alpha_tstat": ff.alpha_tstat,
+                "beta": ff.beta,
+                "tstat": ff.tstat,
+                "r_squared": ff.r_squared,
+                "n_observations": ff.n_observations,
             },
         }
 
@@ -252,8 +269,9 @@ class PortfolioService:
             if objective == "min_cvar":
                 # CVaR uses scenario returns; for pure regimes, slice by Viterbi.
                 scen_returns = self._regime_scenarios(returns, scen_name)
-                res = opt.optimize("min_cvar", scenarios=scen_returns, cov=cov,
-                                   risk_preference=risk_preference)
+                res = opt.optimize(
+                    "min_cvar", scenarios=scen_returns, cov=cov, risk_preference=risk_preference
+                )
             else:
                 res = opt.optimize("min_variance", cov=cov, risk_preference=risk_preference)
             results[scen_name] = res
@@ -266,9 +284,12 @@ class PortfolioService:
         feature_z = {d["feature"]: d["z_score"] for d in current_snap["key_drivers"]}
         current_label = current_snap["label"]
         recs = build_recommendations(
-            current, blended_res.weights, regime=current_label,
+            current,
+            blended_res.weights,
+            regime=current_label,
             risk_contributions=blended_res.risk_contributions,
-            feature_z=feature_z, correlations=corr_blended,
+            feature_z=feature_z,
+            correlations=corr_blended,
         )
         return {
             "id": p.id,
@@ -287,8 +308,14 @@ class PortfolioService:
                 for name, res in results.items()
             },
             "recommendations": [
-                {"ticker": r.ticker, "direction": r.direction, "from_weight": r.from_weight,
-                 "to_weight": r.to_weight, "magnitude": r.magnitude, "rationale": r.rationale}
+                {
+                    "ticker": r.ticker,
+                    "direction": r.direction,
+                    "from_weight": r.from_weight,
+                    "to_weight": r.to_weight,
+                    "magnitude": r.magnitude,
+                    "rationale": r.rationale,
+                }
                 for r in recs
             ],
         }
@@ -318,9 +345,12 @@ class PortfolioService:
         ts = filt.index[-1]
         monitor = RebalancingMonitor(cvar_limit=cvar_limit)
         return monitor.evaluate(
-            ts, label,
-            posterior_prev=post_prev, posterior_now=post_now,
-            portfolio_returns=rets, asset_returns=asset_returns,
+            ts,
+            label,
+            posterior_prev=post_prev,
+            posterior_now=post_now,
+            portfolio_returns=rets,
+            asset_returns=asset_returns,
         )
 
 

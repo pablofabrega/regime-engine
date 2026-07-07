@@ -44,10 +44,10 @@ class Window:
 WINDOWS: list[Window] = [
     Window("Sep-Nov 2008 (GFC)", date(2008, 9, 1), date(2008, 11, 30), "crisis"),
     Window("Feb-Mar 2020 (COVID)", date(2020, 2, 1), date(2020, 3, 31), "crisis"),
-    Window("Jan-Dec 2022 (rates bear)", date(2022, 1, 1), date(2022, 12, 31),
-           "elevated_or_crisis"),
-    Window("Oct-Dec 2018 (volmageddon)", date(2018, 10, 1), date(2018, 12, 31),
-           "elevated_or_crisis"),
+    Window("Jan-Dec 2022 (rates bear)", date(2022, 1, 1), date(2022, 12, 31), "elevated_or_crisis"),
+    Window(
+        "Oct-Dec 2018 (volmageddon)", date(2018, 10, 1), date(2018, 12, 31), "elevated_or_crisis"
+    ),
 ]
 
 

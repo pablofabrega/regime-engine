@@ -51,8 +51,8 @@ class RegimeBundle:
     built_at: float
     features: pd.DataFrame
     hmm: HMMRegimeModel
-    hmm_filtered: pd.DataFrame              # filtered posteriors, full history
-    hmm_viterbi: pd.Series                  # hard labels (for covariance slicing)
+    hmm_filtered: pd.DataFrame  # filtered posteriors, full history
+    hmm_viterbi: pd.Series  # hard labels (for covariance slicing)
     baseline_threshold: pd.Series
     baseline_kmeans: pd.Series
     kmeans_soft: pd.DataFrame

@@ -103,9 +103,7 @@ def drawdown_table(equity: pd.Series) -> pd.DataFrame:
     return table.sort_values("depth").reset_index(drop=True)
 
 
-def _build_episode(
-    dd: pd.Series, idx: pd.Index, start_pos: int, recovery_pos: int | None
-) -> dict:
+def _build_episode(dd: pd.Series, idx: pd.Index, start_pos: int, recovery_pos: int | None) -> dict:
     """Assemble one episode record from the drawdown series positions.
 
     `start_pos` is the first underwater bar; the peak is the bar immediately
@@ -120,9 +118,7 @@ def _build_episode(
     trough_pos = start_pos + trough_offset
 
     recovery_date = idx[recovery_pos] if recovery_pos is not None else pd.NaT
-    recovery_length = (
-        recovery_pos - trough_pos if recovery_pos is not None else pd.NA
-    )
+    recovery_length = recovery_pos - trough_pos if recovery_pos is not None else pd.NA
     return {
         "peak_date": idx[peak_pos],
         "trough_date": idx[trough_pos],

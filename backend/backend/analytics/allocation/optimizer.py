@@ -85,14 +85,14 @@ class OptimizerConstraints:
 
 @dataclass
 class OptimizationResult:
-    weights: dict[str, float]            # risky-asset weights (sum to 1 - min_cash)
-    cash: float                          # reserved cash weight
-    objective: str                       # "min_variance" | "min_cvar"
+    weights: dict[str, float]  # risky-asset weights (sum to 1 - min_cash)
+    cash: float  # reserved cash weight
+    objective: str  # "min_variance" | "min_cvar"
     risk_preference: str
-    expected_return_annual: float        # w' mu * 252
-    expected_vol_annual: float           # sqrt(w' Sigma w * 252)  (when cov available)
-    cvar_95_daily: float                 # daily 95% CVaR of the solution (when scenarios available)
-    return_floor_annual: float           # tau used (annualized)
+    expected_return_annual: float  # w' mu * 252
+    expected_vol_annual: float  # sqrt(w' Sigma w * 252)  (when cov available)
+    cvar_95_daily: float  # daily 95% CVaR of the solution (when scenarios available)
+    return_floor_annual: float  # tau used (annualized)
     status: str
     risk_contributions: dict[str, float] = field(default_factory=dict)
 

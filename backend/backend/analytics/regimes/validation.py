@@ -52,9 +52,7 @@ VALIDATION_WINDOWS: list[ValidationWindow] = [
 
 
 def _window_breakdown(labels: pd.Series, window: ValidationWindow) -> dict[str, float]:
-    mask = (labels.index >= pd.Timestamp(window.start)) & (
-        labels.index <= pd.Timestamp(window.end)
-    )
+    mask = (labels.index >= pd.Timestamp(window.start)) & (labels.index <= pd.Timestamp(window.end))
     slc = labels[mask].dropna()
     if len(slc) == 0:
         return {r.value: float("nan") for r in Regime}

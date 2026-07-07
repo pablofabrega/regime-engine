@@ -47,9 +47,7 @@ def rolling_realized_vol(
     return rolling
 
 
-def rolling_correlation(
-    returns_a: pd.Series, returns_b: pd.Series, window: int = 20
-) -> pd.Series:
+def rolling_correlation(returns_a: pd.Series, returns_b: pd.Series, window: int = 20) -> pd.Series:
     """Rolling Pearson correlation between two return series.
 
     Correlations between asset classes are regime-dependent: SPY/TLT is
@@ -59,9 +57,7 @@ def rolling_correlation(
     return returns_a.rolling(window=window, min_periods=window).corr(returns_b)
 
 
-def rolling_correlation_matrix(
-    returns: pd.DataFrame, window: int = 60
-) -> pd.DataFrame:
+def rolling_correlation_matrix(returns: pd.DataFrame, window: int = 60) -> pd.DataFrame:
     """Rolling correlation matrix flattened to long form (date, i, j, rho).
 
     Uses pandas .rolling().corr() which returns a MultiIndex (date, ticker)

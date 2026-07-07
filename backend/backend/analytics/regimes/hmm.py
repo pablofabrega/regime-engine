@@ -132,7 +132,7 @@ class HMMFitSummary:
 class HMMDecodeResult:
     """Output of decoding a feature matrix through a fitted HMM."""
 
-    viterbi: pd.Series                  # hard regime label per date (Regime values)
+    viterbi: pd.Series  # hard regime label per date (Regime values)
     # soft P(regime | obs); columns in Regime order, each row sums to 1
     posteriors: pd.DataFrame
     log_likelihood: float
@@ -330,7 +330,7 @@ class HMMRegimeModel:
         log_alpha = np.log(pi + 1e-300) + log_b[0]
         filt[0] = _softmax(log_alpha)
         for t in range(1, n_obs):
-            predicted = filt[t - 1] @ a_mat          # P(state_t | obs_{1..t-1})
+            predicted = filt[t - 1] @ a_mat  # P(state_t | obs_{1..t-1})
             log_alpha = np.log(predicted + 1e-300) + log_b[t]
             filt[t] = _softmax(log_alpha)
 

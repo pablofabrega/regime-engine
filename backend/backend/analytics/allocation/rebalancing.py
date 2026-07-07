@@ -121,9 +121,7 @@ def check_regime_transition(
         delta = now - prev
         if abs(delta) > threshold:
             severity = (
-                SEVERITY_CRITICAL
-                if state == Regime.CRISIS and delta > 0
-                else SEVERITY_WARNING
+                SEVERITY_CRITICAL if state == Regime.CRISIS and delta > 0 else SEVERITY_WARNING
             )
             detail = (
                 f"Posterior for '{state}' moved {delta:+.2f} "

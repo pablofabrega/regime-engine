@@ -59,9 +59,7 @@ def test_estimate_regime_covariances_small_regime_falls_back() -> None:
     assert rc.fell_back[Regime.CRISIS.value] is True  # too few crisis obs
     assert rc.fell_back[Regime.RISK_ON.value] is False
     # fallback crisis cov equals the unconditional
-    pd.testing.assert_frame_equal(
-        rc.by_regime[Regime.CRISIS.value], rc.unconditional
-    )
+    pd.testing.assert_frame_equal(rc.by_regime[Regime.CRISIS.value], rc.unconditional)
 
 
 def test_blend_covariance_pure_posterior_recovers_regime() -> None:
@@ -116,9 +114,7 @@ def test_correlation_diff_mask_flags_shift() -> None:
 
 
 def test_annualized_vol_known_value() -> None:
-    cov = pd.DataFrame(
-        [[0.0001, 0.0], [0.0, 0.0004]], index=["A", "B"], columns=["A", "B"]
-    )
+    cov = pd.DataFrame([[0.0001, 0.0], [0.0, 0.0004]], index=["A", "B"], columns=["A", "B"])
     w = np.array([1.0, 0.0])
     # daily var 0.0001 -> daily vol 0.01 -> annual 0.01*sqrt(252)
     assert abs(annualized_vol(w, cov) - 0.01 * np.sqrt(252)) < 1e-12

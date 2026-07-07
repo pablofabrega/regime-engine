@@ -1,0 +1,122 @@
+{
+  "current_regime": {
+    "as_of": "2026-06-12",
+    "model": "hmm",
+    "label": "crisis",
+    "posterior": {
+      "risk_on": 0.003051827286782504,
+      "elevated": 4.67911064674153e-17,
+      "crisis": 0.9969481727132175
+    },
+    "key_drivers": [
+      {
+        "feature": "yield_curve_z",
+        "z_score": -2.2156365412383185,
+        "direction": "low"
+      },
+      {
+        "feature": "spy_tlt_corr_z",
+        "z_score": 1.508410094744684,
+        "direction": "high"
+      },
+      {
+        "feature": "vol_20d_z",
+        "z_score": 1.0498144568287147,
+        "direction": "high"
+      }
+    ],
+    "hy_spread_proxy_active": true
+  },
+  "portfolios": {
+    "concentrated_tech": {
+      "name": "Concentrated Tech",
+      "cvar_95_hist": 0.041284540972430485,
+      "vol_conditional": 0.36976414663049983,
+      "vol_unconditional": 0.2847937308386772,
+      "hhi": 0.2850000000000001,
+      "top_recommendations": [
+        "Reduced AAPL from 40% to 6% to cut tail risk and concentration under the crisis regime.",
+        "Added BND as a 30% position because its correlation with AMZN is negative in the crisis regime, so it cushions drawdowns.",
+        "Added TLT as a 30% position because its correlation with MSFT is negative in the crisis regime, so it cushions drawdowns."
+      ]
+    },
+    "classic_60_40": {
+      "name": "Classic 60/40",
+      "cvar_95_hist": 0.01732881456117255,
+      "vol_conditional": 0.1661598303110455,
+      "vol_unconditional": 0.1199620751680961,
+      "hhi": 0.52,
+      "top_recommendations": [
+        "Reduced SPY from 60% to 20% to cut tail risk and concentration under the crisis regime.",
+        "Added TLT as a 31% position because its correlation with SPY is negative in the crisis regime, so it cushions drawdowns.",
+        "Added GLD as a 16% position to reduce portfolio variance under the crisis regime."
+      ]
+    },
+    "growth_diversified": {
+      "name": "Growth Diversified",
+      "cvar_95_hist": 0.019330084852146198,
+      "vol_conditional": 0.16432751807194507,
+      "vol_unconditional": 0.12305407919969472,
+      "hhi": 0.15,
+      "top_recommendations": [
+        "Added BND as a 30% position to reduce portfolio variance under the crisis regime.",
+        "Reduced QQQ from 20% to 0% to cut tail risk and concentration under the crisis regime.",
+        "Increased HYG from 15% to 30% because its correlation with TLT is negative in the crisis regime, so it cushions drawdowns."
+      ]
+    },
+    "defensive": {
+      "name": "Defensive",
+      "cvar_95_hist": 0.014498685494429082,
+      "vol_conditional": 0.1253176982900319,
+      "vol_unconditional": 0.10028300409912856,
+      "hhi": 0.215,
+      "top_recommendations": [
+        "Exited VYD from 30% to 0% to cut tail risk and concentration under the crisis regime.",
+        "Added BND as a 30% position to reduce portfolio variance under the crisis regime.",
+        "Reduced XLU from 20% to 0% to cut tail risk and concentration under the crisis regime."
+      ]
+    }
+  },
+  "backtest": {
+    "dates_span": [
+      "2019-01-04",
+      "2026-06-12"
+    ],
+    "strategies": {
+      "static_60_40": {
+        "cumulative_return": 1.2247726042211657,
+        "annualized_return": 0.11371732349500108,
+        "annualized_vol": 0.1220146184756533,
+        "sharpe": 0.7158267446044211,
+        "max_drawdown": -0.21033361148624263,
+        "recovery_days": 53.0,
+        "calmar": 0.5406521700999701,
+        "annualized_turnover": 0.12287766690787172
+      },
+      "equal_weight": {
+        "cumulative_return": 0.789352765485622,
+        "annualized_return": 0.08152097385913759,
+        "annualized_vol": 0.0862987826620247,
+        "sharpe": 0.6289444472442814,
+        "max_drawdown": -0.2011759189852932,
+        "recovery_days": 414.0,
+        "calmar": 0.40522232616269105,
+        "annualized_turnover": 0.24678933680027915
+      },
+      "regime_aware": {
+        "cumulative_return": 0.6904570781726773,
+        "annualized_return": 0.0732706931561411,
+        "annualized_vol": 0.11655839976634225,
+        "sharpe": 0.42452812369409,
+        "max_drawdown": -0.2836644623221205,
+        "recovery_days": 454.0,
+        "calmar": 0.2583005729950662,
+        "annualized_turnover": 7.07186946492861
+      }
+    },
+    "notes": [
+      "During crisis-regime days, regime-aware returned -11.3% vs +24.2% for static 60/40 \u2014 it underperformed when it mattered most.",
+      "Returns are gross of transaction costs; regime-aware turnover is 7.1x/yr vs 0.1x for 60/40, so its net edge is smaller than shown."
+    ]
+  }
+}

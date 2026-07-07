@@ -87,9 +87,7 @@ class PortfolioAnalytics:
 
     # --- return history ---
 
-    def daily_returns(
-        self, holdings: list[Holding], start: date, end: date
-    ) -> pd.Series:
+    def daily_returns(self, holdings: list[Holding], start: date, end: date) -> pd.Series:
         """Portfolio-level daily simple returns.
 
         Weights are recomputed at each date as (quantity * price) / total_value,
@@ -121,9 +119,7 @@ class PortfolioAnalytics:
 
     # --- Fama-French ---
 
-    def fama_french(
-        self, holdings: list[Holding], start: date, end: date
-    ) -> FactorFitResult:
+    def fama_french(self, holdings: list[Holding], start: date, end: date) -> FactorFitResult:
         """Run the Fama-French 3-factor regression on the portfolio's daily returns."""
         r = self.daily_returns(holdings, start, end).dropna()
         if r.empty:

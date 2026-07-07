@@ -135,7 +135,5 @@ def test_drawdown_non_positive(feature_inputs: FeatureInputs) -> None:
 
 
 def test_correlation_in_bounds(feature_inputs: FeatureInputs) -> None:
-    corr = feature_spy_tlt_correlation(
-        feature_inputs.spy_close, feature_inputs.tlt_close
-    ).dropna()
+    corr = feature_spy_tlt_correlation(feature_inputs.spy_close, feature_inputs.tlt_close).dropna()
     assert corr.between(-1, 1).all()

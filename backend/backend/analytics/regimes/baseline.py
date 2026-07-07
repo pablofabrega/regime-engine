@@ -54,7 +54,7 @@ BASELINE_REQUIRED_FEATURES = ["vol_20d_z", "vix_z", "drawdown_63d_z"]
 @dataclass
 class ThresholdConfig:
     crisis_vol_z: float = 1.5
-    # drawdown_z > 1 means current DD is >1σ worse than the trailing-year norm
+    # drawdown_z < -1 means current DD is >1σ deeper than the trailing-year norm
     crisis_drawdown_z: float = 1.0
     elevated_vol_z: float = 0.5
     elevated_credit_z: float = 1.0
@@ -63,7 +63,7 @@ class ThresholdConfig:
 class ThresholdClassifier:
     """Rules-based regime classifier.
 
-    Crisis       if (vol z > crisis_vol_z AND |drawdown_z| > crisis_drawdown_z)
+    Crisis       if (vol z > crisis_vol_z AND drawdown_z < -crisis_drawdown_z)
                  OR (vix z > 2.0 AND hy_spread z > 1.5)
                  The second clause catches VIX-and-credit spikes before a
                  full price drawdown has developed (e.g. early 2020).
@@ -71,9 +71,11 @@ class ThresholdClassifier:
                  OR yield_curve z < -1.0 (strong inversion)
     Risk-on      otherwise
 
-    Drawdown enters as an absolute magnitude — the feature is always non-
-    positive by construction, so we compare |drawdown_z| to catch "drawdown
-    is unusually deep" without confusing the sign.
+    The drawdown feature is non-positive by construction (0 at new highs, more
+    negative as the decline deepens), so its z-score falls below zero exactly
+    when the current drawdown is deeper than the trailing-year norm. Crisis
+    therefore tests drawdown_z < -crisis_drawdown_z; using |drawdown_z| would
+    also fire at new highs (a large positive z), which is the opposite of stress.
     """
 
     def __init__(self, config: ThresholdConfig | None = None) -> None:
@@ -89,7 +91,7 @@ class ThresholdClassifier:
         f[soft] = f[soft].fillna(0.0)
 
         crisis_via_dd = (f["vol_20d_z"] > self.cfg.crisis_vol_z) & (
-            f["drawdown_63d_z"].abs() > self.cfg.crisis_drawdown_z
+            f["drawdown_63d_z"] < -self.cfg.crisis_drawdown_z
         )
         crisis_via_credit = (f["vix_z"] > 2.0) & (f["hy_spread_z"] > 1.5)
         crisis = crisis_via_dd | crisis_via_credit
@@ -144,9 +146,7 @@ class KMeansClassifier:
         model = KMeans(n_clusters=3, n_init=10, random_state=self.random_state)
         model.fit(x.values)
 
-        centroids = pd.DataFrame(
-            model.cluster_centers_, columns=BASELINE_FEATURES, index=[0, 1, 2]
-        )
+        centroids = pd.DataFrame(model.cluster_centers_, columns=BASELINE_FEATURES, index=[0, 1, 2])
         # Stable order by vol_20d_z asc, tie-break on hy_spread_z asc.
         order = centroids.sort_values(["vol_20d_z", "hy_spread_z"]).index.tolist()
         cluster_to_regime = {
