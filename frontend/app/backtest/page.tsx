@@ -73,15 +73,6 @@ function orderedStrategies(result: BacktestResult): StrategyName[] {
 
 export default function BacktestPage() {
   const portfolios = useApi<PortfolioSummary[]>(() => api.portfolios(), []);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-
-  // Default to the first portfolio once the list loads.
-  const activeId = selectedId ?? portfolios.data?.[0]?.id ?? null;
-
-  const backtest = useApi<BacktestResult>(
-    () => api.backtest(activeId as string),
-    [activeId]
-  );
 
   return (
     <div className="space-y-6">
@@ -90,53 +81,67 @@ export default function BacktestPage() {
         subtitle="Static 60/40 vs equal-weight vs regime-aware, walk-forward and gross of costs — an honest comparison."
       />
 
+      {portfolios.loading && <Skeleton className="h-9" />}
+      {portfolios.error && (
+        <ErrorState message={portfolios.error} onRetry={portfolios.retry} />
+      )}
+      {portfolios.data &&
+        (portfolios.data.length === 0 ? (
+          <Card>
+            <p className="text-sm text-neutral-400">No portfolios available to backtest.</p>
+          </Card>
+        ) : (
+          <Backtester portfolios={portfolios.data} />
+        ))}
+    </div>
+  );
+}
+
+function Backtester({ portfolios }: { portfolios: PortfolioSummary[] }) {
+  // `portfolios` is guaranteed non-empty here, so `selectedId` is always a real
+  // id — the backtest request never fires with a placeholder before the list
+  // loads (which would 404 and trigger a spurious error state).
+  const [selectedId, setSelectedId] = useState<string>(portfolios[0].id);
+
+  const backtest = useApi<BacktestResult>(() => api.backtest(selectedId), [selectedId]);
+
+  return (
+    <>
       {/* Portfolio selector */}
       <Card>
         <CardTitle hint="The backtest compares three fixed reference strategies (the same for any portfolio). Selecting a portfolio validates its id against the backend.">
           Portfolio
         </CardTitle>
-        {portfolios.loading && <Skeleton className="h-9" />}
-        {portfolios.error && (
-          <ErrorState message={portfolios.error} onRetry={portfolios.retry} />
-        )}
-        {portfolios.data && (
-          <div className="flex flex-wrap gap-2">
-            {portfolios.data.map((p) => {
-              const isActive = p.id === activeId;
-              return (
-                <button
-                  key={p.id}
-                  onClick={() => setSelectedId(p.id)}
-                  className={`rounded-md border px-3 py-1.5 text-sm transition-colors ${
-                    isActive
-                      ? "border-neutral-600 bg-neutral-700 text-neutral-100"
-                      : "border-neutral-800 text-neutral-400 hover:border-neutral-700 hover:text-neutral-200"
-                  }`}
-                  title={p.description}
-                >
-                  {p.name}
-                </button>
-              );
-            })}
-          </div>
-        )}
+        <div className="flex flex-wrap gap-2">
+          {portfolios.map((p) => {
+            const isActive = p.id === selectedId;
+            return (
+              <button
+                key={p.id}
+                onClick={() => setSelectedId(p.id)}
+                className={`rounded-md border px-3 py-1.5 text-sm transition-colors ${
+                  isActive
+                    ? "border-neutral-600 bg-neutral-700 text-neutral-100"
+                    : "border-neutral-800 text-neutral-400 hover:border-neutral-700 hover:text-neutral-200"
+                }`}
+                title={p.description}
+              >
+                {p.name}
+              </button>
+            );
+          })}
+        </div>
       </Card>
 
       {/* Backtest body */}
-      {activeId === null && portfolios.data && (
-        <Card>
-          <p className="text-sm text-neutral-400">No portfolios available to backtest.</p>
-        </Card>
-      )}
-
-      {activeId !== null && backtest.loading && <LoadingBacktest />}
-      {activeId !== null && backtest.error && (
+      {backtest.loading && <LoadingBacktest />}
+      {backtest.error && (
         <Card>
           <ErrorState message={backtest.error} onRetry={backtest.retry} />
         </Card>
       )}
-      {activeId !== null && backtest.data && <BacktestBody result={backtest.data} />}
-    </div>
+      {backtest.data && <BacktestBody result={backtest.data} />}
+    </>
   );
 }
 
