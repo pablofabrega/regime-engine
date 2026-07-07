@@ -1,0 +1,40 @@
+2026-06-15 12:18:57,817 WARNING backend.analytics.features.pipeline — FRED HY spread series truncated or missing — substituting ETF-based proxy. Set FRED_API_KEY for full history.
+2026-06-15 12:18:59,860 INFO backend.analytics.regimes.hmm — HMM fitted: train_obs=3782 loglik=-31312.7 labels={2: 'risk_on', 1: 'elevated', 0: 'crisis'}
+Building features 2004-01-01..2026-04-01 (real data)...
+Feature matrix shape: (5646, 15)
+
+=== HMM fit summary ===
+training observations: 3782
+training window: 2004-01-02 .. 2018-12-31
+training log-likelihood: -31,312.7
+
+labeled emission means (z-score units):
+          vol_20d_z  vix_z  momentum_20d_z  yield_curve_z  hy_spread_z  spy_tlt_corr_z  drawdown_63d_z
+risk_on       -0.62  -0.74           +0.11          -1.42        -0.18           +0.18           +0.41
+elevated      -0.59  -0.77           +0.07          +0.84        -0.95           +0.45           +0.87
+crisis        +1.01  +1.01           -0.32          -0.23        +0.45           -0.41           -1.27
+
+transition matrix  P(row today -> col tomorrow):
+          risk_on  elevated  crisis
+risk_on     0.988     0.005   0.007
+elevated    0.006     0.985   0.009
+crisis      0.006     0.006   0.988
+
+expected regime duration (trading days):
+  risk_on      86.9
+  elevated     64.6
+  crisis       83.4
+
+long-run (stationary) regime mix:
+  risk_on    0.348
+  elevated   0.253
+  crisis     0.398
+
+=== HMM validation: stress-window regime assignment ===
+                    window        expectation  viterbi_risk_on  viterbi_elevated  viterbi_crisis  post_risk_on  post_elevated  post_crisis  pass
+        Sep-Nov 2008 (GFC)             crisis            0.000             0.000           1.000         0.000          0.000        1.000  True
+      Feb-Mar 2020 (COVID)             crisis            0.000             0.000           1.000         0.000          0.000        1.000  True
+ Jan-Dec 2022 (rates bear) elevated_or_crisis            0.211             0.000           0.789         0.215          0.000        0.785  True
+Oct-Dec 2018 (volmageddon) elevated_or_crisis            0.111             0.000           0.889         0.110          0.000        0.890  True
+
+Overall pass: True

@@ -1,5 +1,8 @@
 # Regime-Aware Risk and Allocation Platform
 
+[![CI](https://github.com/pablofabrega/regime-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/pablofabrega/regime-engine/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 Detect the current market regime from real market and macro data, evaluate
 portfolio risk *conditional on that regime*, and generate explainable
 rebalancing recommendations. A full-stack application — FastAPI analytics
@@ -52,6 +55,38 @@ flowchart TD
     Services --> ROUTES
     ROUTES --> UI[Next.js + Recharts\n7 pages, tooltips everywhere]
 ```
+
+---
+
+## Screenshots
+
+Captured end-to-end from the running app by the Playwright suite
+([`frontend/e2e/pages.spec.ts`](frontend/e2e/pages.spec.ts)) against live market
+data. The current regime is **crisis** on the capture date, which is why the
+risk-off styling is prominent throughout.
+
+**Market regime** — current label, per-state posteriors, the features driving the
+call, the HMM transition matrix, and live warnings:
+
+![Market regime overview](docs/screenshots/1-regime-overview.png)
+
+**Risk analytics** — VaR/CVaR, unconditional vs regime-conditioned volatility,
+how the same holdings get riskier as the regime deteriorates, drawdown, and
+concentration:
+
+![Risk analytics](docs/screenshots/4-risk-analytics.png)
+
+**Backtest comparison** — static 60/40 vs equal-weight vs regime-aware,
+walk-forward, with a regime overlay and an honest where-it-helped/where-it-hurt
+readout:
+
+![Backtest comparison](docs/screenshots/6-backtest.png)
+
+The remaining pages — [regime explorer](docs/screenshots/2-regime-explorer.png),
+[portfolio dashboard](docs/screenshots/3-portfolio-dashboard.png),
+[rebalancing recommendations](docs/screenshots/5-rebalancing.png), and the
+[methodology page](docs/screenshots/7-methodology.png) — are in
+[`docs/screenshots/`](docs/screenshots).
 
 ---
 
@@ -185,9 +220,27 @@ python -m backend.analytics.regimes.hmm_validation        # HMM gate report
 python -m backend.analytics.backtest.backtester           # walk-forward backtest
 ```
 
-The suite covers feature engineering, the no-lookahead invariant, returns/risk
-math, the baseline and HMM classifiers, covariance shrinkage/blending, the
-optimizer, the rebalancing engine, the backtest core, and the API contract.
+The Python suite covers feature engineering, the no-lookahead invariant,
+returns/risk math, the baseline and HMM classifiers, covariance
+shrinkage/blending, the optimizer, the rebalancing engine, the backtest core, and
+the API contract. The captured baseline and HMM gate reports — both pass on real
+data — are saved under [`docs/validation/`](docs/validation).
+
+**Frontend end-to-end (Playwright)** — drives the real app against a running
+backend, asserting every page loads without an error state and the primary nav
+routes across all seven pages. It also captures the screenshots above.
+
+```bash
+# Terminal 1: backend on :8000 (the e2e default; override with NEXT_PUBLIC_API_BASE_URL)
+cd backend && uvicorn backend.main:app --port 8000
+
+# Terminal 2: Playwright starts the frontend dev server itself
+cd frontend && npm run test:e2e
+```
+
+Cold analytics requests (HMM fit, walk-forward backtest) are slow on first hit,
+so the suite uses generous timeouts; running `scripts.seed_demo` first warms the
+caches.
 
 ## Repo layout
 

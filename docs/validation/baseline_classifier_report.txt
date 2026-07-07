@@ -1,0 +1,16 @@
+2026-06-15 12:18:54,527 WARNING backend.analytics.features.pipeline — FRED HY spread series truncated or missing — substituting ETF-based proxy. Set FRED_API_KEY for full history.
+Building features from 2005-01-01 to 2026-04-01... this fetches real data.
+Feature matrix shape: (5393, 15)
+
+=== Baseline regime classifier validation ===
+             window        expectation     model  risk_on  elevated  crisis  pass
+           2008 GFC             crisis threshold    0.079     0.302   0.619  True
+           2008 GFC             crisis    kmeans    0.000     0.143   0.857  True
+   2020 COVID crash             crisis threshold    0.000     0.212   0.788  True
+   2020 COVID crash             crisis    kmeans    0.077     0.000   0.923  True
+          2022 bear elevated_or_crisis threshold    0.004     0.656   0.340  True
+          2022 bear elevated_or_crisis    kmeans    0.484     0.000   0.516  True
+Q4 2018 volmageddon elevated_or_crisis threshold    0.079     0.778   0.143  True
+Q4 2018 volmageddon elevated_or_crisis    kmeans    0.175     0.000   0.825  True
+
+Overall pass: True
