@@ -47,7 +47,9 @@ class HealthResponse(BaseModel):
 def health() -> HealthResponse:
     s = get_settings()
     return HealthResponse(
-        status="ok", app_env=s.app_env, data_provider=s.market_data_provider,
+        status="ok",
+        app_env=s.app_env,
+        data_provider=s.market_data_provider,
         timestamp=datetime.now(UTC),
     )
 
@@ -71,9 +73,14 @@ def data_status() -> DataStatusResponse:
     for ticker in ["SPY", "TLT", "BND", "HYG", "GLD"]:
         try:
             meta = fetcher.cache_meta(ticker)
-            out.append(SourceStatus(source=ticker, kind="equity",
-                                    last_observation=meta.end.isoformat() if meta.end else None,
-                                    rows=meta.rows))
+            out.append(
+                SourceStatus(
+                    source=ticker,
+                    kind="equity",
+                    last_observation=meta.end.isoformat() if meta.end else None,
+                    rows=meta.rows,
+                )
+            )
         except Exception:
             out.append(SourceStatus(source=ticker, kind="equity", last_observation=None, rows=0))
     macro = MacroDataFetcher()
@@ -81,8 +88,9 @@ def data_status() -> DataStatusResponse:
         try:
             s = macro.fetch(series_id, date(2020, 1, 1), date.today())
             last = s.index.max().date().isoformat() if not s.empty else None
-            out.append(SourceStatus(source=series_id, kind="macro",
-                                    last_observation=last, rows=len(s)))
+            out.append(
+                SourceStatus(source=series_id, kind="macro", last_observation=last, rows=len(s))
+            )
         except Exception:
             out.append(SourceStatus(source=series_id, kind="macro", last_observation=None, rows=0))
     return DataStatusResponse(sources=out)
@@ -113,7 +121,9 @@ def regime_current(model: RegimeModel = Query("hmm")) -> RegimeSnapshotResponse:
     except Exception as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
     return RegimeSnapshotResponse(
-        as_of=snap["as_of"], model=snap["model"], label=snap["label"],
+        as_of=snap["as_of"],
+        model=snap["model"],
+        label=snap["label"],
         posterior=snap["posterior"],
         key_drivers=[KeyDriver(**d) for d in snap["key_drivers"]],
         hy_spread_proxy_active=snap["hy_spread_proxy_active"],
@@ -187,9 +197,11 @@ def covariance(regime: str) -> CovarianceResponse:
         rc = get_analytics_engine().regime_covariances(COVARIANCE_UNIVERSE)
         corr = rc.correlations()[regime]
         return CovarianceResponse(
-            regime=regime, assets=rc.assets,
+            regime=regime,
+            assets=rc.assets,
             correlation=corr.round(4).values.tolist(),
-            n_obs=rc.n_obs[regime], fell_back=rc.fell_back[regime],
+            n_obs=rc.n_obs[regime],
+            fell_back=rc.fell_back[regime],
         )
     except Exception as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
@@ -227,9 +239,15 @@ def list_portfolios() -> list[PortfolioSummaryModel]:
     svc = get_portfolio_service()
     return [
         PortfolioSummaryModel(
-            id=p.id, name=p.name, description=p.description,
-            holdings=[HoldingModel(ticker=h.ticker, weight=h.weight, sector=h.sector,
-                                   asset_class=h.asset_class) for h in p.holdings],
+            id=p.id,
+            name=p.name,
+            description=p.description,
+            holdings=[
+                HoldingModel(
+                    ticker=h.ticker, weight=h.weight, sector=h.sector, asset_class=h.asset_class
+                )
+                for h in p.holdings
+            ],
         )
         for p in svc.list_portfolios()
     ]
@@ -241,9 +259,15 @@ def create_portfolio(req: CreatePortfolioRequest) -> PortfolioSummaryModel:
         raise HTTPException(status_code=422, detail="weights required")
     p = get_portfolio_service().create(req.name, req.description, req.weights)
     return PortfolioSummaryModel(
-        id=p.id, name=p.name, description=p.description,
-        holdings=[HoldingModel(ticker=h.ticker, weight=h.weight, sector=h.sector,
-                               asset_class=h.asset_class) for h in p.holdings],
+        id=p.id,
+        name=p.name,
+        description=p.description,
+        holdings=[
+            HoldingModel(
+                ticker=h.ticker, weight=h.weight, sector=h.sector, asset_class=h.asset_class
+            )
+            for h in p.holdings
+        ],
     )
 
 
@@ -288,9 +312,15 @@ def set_holdings(portfolio_id: str, req: HoldingsRequest) -> PortfolioSummaryMod
     except KeyError as exc:
         raise HTTPException(status_code=404, detail="portfolio not found") from exc
     return PortfolioSummaryModel(
-        id=p.id, name=p.name, description=p.description,
-        holdings=[HoldingModel(ticker=h.ticker, weight=h.weight, sector=h.sector,
-                               asset_class=h.asset_class) for h in p.holdings],
+        id=p.id,
+        name=p.name,
+        description=p.description,
+        holdings=[
+            HoldingModel(
+                ticker=h.ticker, weight=h.weight, sector=h.sector, asset_class=h.asset_class
+            )
+            for h in p.holdings
+        ],
     )
 
 
@@ -412,8 +442,13 @@ def rebalancing_alerts(portfolio_id: str) -> list[AlertModel]:
     except Exception as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
     return [
-        AlertModel(timestamp=str(e.timestamp), condition=e.condition, regime=e.regime,
-                   detail=e.detail, severity=e.severity)
+        AlertModel(
+            timestamp=str(e.timestamp),
+            condition=e.condition,
+            regime=e.regime,
+            detail=e.detail,
+            severity=e.severity,
+        )
         for e in events
     ]
 

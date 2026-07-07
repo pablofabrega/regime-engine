@@ -59,8 +59,8 @@ class FeatureInputs:
 
     spy_close: pd.Series  # adjusted close
     tlt_close: pd.Series  # adjusted close
-    vix: pd.Series        # FRED VIXCLS
-    t10y2y: pd.Series     # FRED T10Y2Y (10Y-2Y spread, %)
+    vix: pd.Series  # FRED VIXCLS
+    t10y2y: pd.Series  # FRED T10Y2Y (10Y-2Y spread, %)
     hy_spread: pd.Series  # FRED BAMLH0A0HYM2 (HY OAS, %)
 
 
@@ -228,9 +228,7 @@ class FeatureBuilder:
         if spy.empty or tlt.empty:
             raise RuntimeError("SPY or TLT history unavailable — cannot build features")
 
-        macro = self._macro.fetch_many(
-            ["VIXCLS", "T10Y2Y", "BAMLH0A0HYM2"], fetch_start, end
-        )
+        macro = self._macro.fetch_many(["VIXCLS", "T10Y2Y", "BAMLH0A0HYM2"], fetch_start, end)
 
         hy = macro["BAMLH0A0HYM2"]
         # Detect the FRED-CSV truncation case: if FRED's response starts later
@@ -259,4 +257,4 @@ class FeatureBuilder:
             hy_spread=hy,
         )
         features = build_features(inputs)
-        return features.loc[str(start):str(end)]
+        return features.loc[str(start) : str(end)]

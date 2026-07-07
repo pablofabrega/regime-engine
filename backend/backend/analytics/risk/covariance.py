@@ -113,9 +113,7 @@ def cov_to_corr(cov: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(corr, index=cov.index, columns=cov.columns)
 
 
-def estimate_regime_covariances(
-    returns: pd.DataFrame, regimes: pd.Series
-) -> RegimeCovariances:
+def estimate_regime_covariances(returns: pd.DataFrame, regimes: pd.Series) -> RegimeCovariances:
     """Estimate one Ledoit-Wolf covariance per regime + an unconditional one.
 
     returns  — daily simple returns, dates x assets.

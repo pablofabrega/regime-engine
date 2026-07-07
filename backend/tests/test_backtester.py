@@ -60,9 +60,7 @@ def test_simulate_no_lookahead_prefix_stable() -> None:
     trunc_equity, _, _, _ = simulate(r_trunc, targets_trunc)
 
     overlap = full_equity.loc[trunc_equity.index]
-    pd.testing.assert_series_equal(
-        overlap, trunc_equity, check_names=False, rtol=1e-12
-    )
+    pd.testing.assert_series_equal(overlap, trunc_equity, check_names=False, rtol=1e-12)
 
 
 def test_turnover_zero_for_identical_targets_positive_for_changes() -> None:
@@ -94,9 +92,7 @@ def test_regime_conditional_sharpe_has_all_regimes() -> None:
     r = _returns(n=300)
     _, rets, _, _ = simulate(r, static_60_40_targets(r.index))
     rng = np.random.default_rng(1)
-    labels = pd.Series(
-        rng.choice([rg.value for rg in Regime], size=len(rets)), index=rets.index
-    )
+    labels = pd.Series(rng.choice([rg.value for rg in Regime], size=len(rets)), index=rets.index)
     rf = pd.Series(0.0, index=rets.index)
     rcs = regime_conditional_sharpe(rets, labels, rf)
     assert set(rcs) == {rg.value for rg in Regime}

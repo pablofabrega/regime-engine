@@ -59,9 +59,7 @@ class YFinanceProvider(DataProvider):
             # We check ticker existence separately; here we surface empty as NotFound.
             if not self.ticker_exists(ticker):
                 raise TickerNotFoundError(ticker)
-            return pd.DataFrame(
-                columns=["open", "high", "low", "close", "adj_close", "volume"]
-            )
+            return pd.DataFrame(columns=["open", "high", "low", "close", "adj_close", "volume"])
 
         # yfinance can return a MultiIndex on columns when multiple tickers are fetched
         # (even with a single ticker in some versions). Flatten defensively.

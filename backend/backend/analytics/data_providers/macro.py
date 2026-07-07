@@ -79,8 +79,7 @@ class MacroDataFetcher:
                 # have nothing cached do we propagate the error to the caller.
                 if cached is not None and not cached.empty:
                     logger.warning(
-                        "FRED fetch failed for %s (%s) — serving stale cache "
-                        "through %s",
+                        "FRED fetch failed for %s (%s) — serving stale cache through %s",
                         series_id,
                         exc,
                         cached.index.max().date(),
@@ -138,13 +137,7 @@ class MacroDataFetcher:
         df[date_col] = pd.to_datetime(df[date_col]).dt.normalize()
         # FRED uses "." to mark missing values in CSV; coerce to NaN.
         df[val_col] = pd.to_numeric(df[val_col], errors="coerce")
-        return (
-            df.set_index(date_col)[val_col]
-            .rename(series_id)
-            .dropna()
-            .astype(float)
-            .sort_index()
-        )
+        return df.set_index(date_col)[val_col].rename(series_id).dropna().astype(float).sort_index()
 
     def _read(self, path: Path) -> pd.Series | None:
         if not path.exists():

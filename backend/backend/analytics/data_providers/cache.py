@@ -64,9 +64,7 @@ class HistoricalDataFetcher:
                 fresh = self._provider.fetch_ohlcv(ticker, fetch_start, fetch_end)
             except TickerNotFoundError:
                 logger.warning("ticker not found, skipping", extra={"ticker": ticker})
-                return pd.DataFrame(
-                    columns=["open", "high", "low", "close", "adj_close", "volume"]
-                )
+                return pd.DataFrame(columns=["open", "high", "low", "close", "adj_close", "volume"])
             if not fresh.empty:
                 cached = self._merge(cached, fresh)
                 self._write(path, cached)
@@ -81,9 +79,7 @@ class HistoricalDataFetcher:
         out.index.freq = None  # ensure deterministic metadata across cache round-trips
         return out
 
-    def fetch_many(
-        self, tickers: list[str], start: date, end: date
-    ) -> dict[str, pd.DataFrame]:
+    def fetch_many(self, tickers: list[str], start: date, end: date) -> dict[str, pd.DataFrame]:
         return {t: self.fetch(t, start, end) for t in tickers}
 
     def cache_meta(self, ticker: str) -> CacheMeta:

@@ -20,7 +20,9 @@ from backend.services.portfolio_service import get_portfolio_service
 
 
 def main() -> int:
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s — %(message)s")
+    logging.basicConfig(
+        level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s — %(message)s"
+    )
     engine = get_analytics_engine()
     svc = get_portfolio_service()
 
@@ -47,9 +49,7 @@ def main() -> int:
     bt = get_backtest_service().result()
     snapshot["backtest"] = {
         "dates_span": [bt["dates"][0], bt["dates"][-1]],
-        "strategies": {
-            name: s["metrics"] for name, s in bt["strategies"].items()
-        },
+        "strategies": {name: s["metrics"] for name, s in bt["strategies"].items()},
         "notes": bt["notes"],
     }
 

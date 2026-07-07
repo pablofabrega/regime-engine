@@ -68,7 +68,7 @@ _FF_URL = (
 class FactorFitResult:
     alpha: float
     alpha_tstat: float
-    beta: dict[str, float]     # Mkt-RF, SMB, HML
+    beta: dict[str, float]  # Mkt-RF, SMB, HML
     tstat: dict[str, float]
     r_squared: float
     n_observations: int
@@ -108,11 +108,11 @@ class FamaFrenchLoader:
     @staticmethod
     def _parse_ff_daily_csv(text: str) -> pd.DataFrame:
         """Ken French CSV quirks:
-         - Header is preceded by a few lines of prose; we find the first line
-           starting with a date-like token.
-         - Trailing lines contain annual factor data which we discard — they
-           don't parse as an 8-digit date.
-         - Values are percentages. Divide by 100.
+        - Header is preceded by a few lines of prose; we find the first line
+          starting with a date-like token.
+        - Trailing lines contain annual factor data which we discard — they
+          don't parse as an 8-digit date.
+        - Values are percentages. Divide by 100.
         """
         lines = text.splitlines()
         header_idx = None
@@ -126,7 +126,7 @@ class FamaFrenchLoader:
             raise RuntimeError("Could not find header row in Fama-French CSV")
 
         data_lines = [lines[header_idx]]
-        for ln in lines[header_idx + 1:]:
+        for ln in lines[header_idx + 1 :]:
             token = ln.split(",")[0].strip()
             if len(token) == 8 and token.isdigit():
                 data_lines.append(ln)

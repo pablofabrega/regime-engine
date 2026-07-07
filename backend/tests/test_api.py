@@ -68,8 +68,11 @@ def test_unknown_regime_covariance_404() -> None:
 def test_optimize_validation_error_on_bad_objective() -> None:
     r = client.post(
         "/optimize",
-        json={"portfolio_id": "classic_60_40", "objective": "nonsense",
-              "risk_preference": "balanced"},
+        json={
+            "portfolio_id": "classic_60_40",
+            "objective": "nonsense",
+            "risk_preference": "balanced",
+        },
     )
     assert r.status_code == 422
 
