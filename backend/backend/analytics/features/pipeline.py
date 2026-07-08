@@ -257,4 +257,5 @@ class FeatureBuilder:
             hy_spread=hy,
         )
         features = build_features(inputs)
-        return features.loc[str(start) : str(end)]
+        window = (features.index >= pd.Timestamp(start)) & (features.index <= pd.Timestamp(end))
+        return features.loc[window]

@@ -45,7 +45,7 @@ class AlpacaProvider(DataProvider):
     )
     def fetch_ohlcv(self, ticker: str, start: date, end: date) -> pd.DataFrame:
         url = f"{_BASE}/stocks/{ticker}/bars"
-        params = {
+        params: dict[str, str | int] = {
             "timeframe": "1Day",
             "start": start.isoformat(),
             "end": end.isoformat(),

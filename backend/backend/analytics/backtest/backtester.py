@@ -231,8 +231,8 @@ class WalkForwardRegime:
                 n_restarts=self.n_restarts, train_end=r - pd.Timedelta(days=1)
             ).fit(features)
             # ---- NO-LOOKAHEAD ASSERTION (protocol-mandated) ----
-            assert model._train_index.max() < r, (
-                f"lookahead: HMM trained on {model._train_index.max()} >= boundary {r}"
+            assert model.train_index.max() < r, (
+                f"lookahead: HMM trained on {model.train_index.max()} >= boundary {r}"
             )
             # Filter forward over the prefix up to next_r; each row uses only past data.
             filt = model.filtered_posteriors(features.loc[: next_r - pd.Timedelta(days=1)])

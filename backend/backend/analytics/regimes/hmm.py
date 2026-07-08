@@ -276,16 +276,16 @@ class HMMRegimeModel:
         over the whole input, suitable for display and current-regime reporting,
         not for walk-forward backtesting.
         """
-        self._require_fitted()
+        model = self._fitted()
         usable = self._prepare(features)
         x = usable.values
 
         # Viterbi: dynamic program returning the globally most-likely STATE PATH
         # (not the pointwise-most-likely states). Returns raw state indices.
-        raw_states = self.model.predict(x)
+        raw_states = model.predict(x)
         # Forward-backward: posterior marginals gamma_t(k) = P(state_t=k | x_{1:T}).
-        raw_post = self.model.predict_proba(x)
-        loglik = float(self.model.score(x))
+        raw_post = model.predict_proba(x)
+        loglik = float(model.score(x))
 
         viterbi = pd.Series(
             [self._state_to_regime[int(s)].value for s in raw_states],
@@ -318,11 +318,11 @@ class HMMRegimeModel:
         alpha_t to sum to 1 each step (that normalized vector IS the filtered
         posterior).
         """
-        self._require_fitted()
+        model = self._fitted()
         usable = self._prepare(features)
         log_b = self._log_emission(usable.values)  # (T, K) emission log-densities
-        a_mat = self.model.transmat_
-        pi = self.model.startprob_
+        a_mat = model.transmat_
+        pi = model.startprob_
         n_obs, n_states = log_b.shape
         filt = np.zeros((n_obs, n_states))
 
@@ -342,11 +342,12 @@ class HMMRegimeModel:
         """Per-state Gaussian emission log-density, shape (n_obs, n_states)."""
         from scipy.stats import multivariate_normal
 
-        covars = self.model.covars_  # full covariance: (n_states, n_feat, n_feat)
+        model = self._fitted()
+        covars = model.covars_  # full covariance: (n_states, n_feat, n_feat)
         out = np.empty((x.shape[0], self.n_components))
         for k in range(self.n_components):
             out[:, k] = multivariate_normal(
-                mean=self.model.means_[k], cov=covars[k], allow_singular=True
+                mean=model.means_[k], cov=covars[k], allow_singular=True
             ).logpdf(x)
         return out
 
@@ -354,14 +355,14 @@ class HMMRegimeModel:
 
     def summary(self) -> HMMFitSummary:
         """Build the methodology-page description of the fitted model."""
-        self._require_fitted()
+        model = self._fitted()
         regimes = [r.value for r in REGIME_ORDER]
         # raw_index[r] = the hmmlearn state id that we labeled as Regime r
         raw_index = {self._state_to_regime[s]: s for s in self._state_to_regime}
 
         # Transition matrix A re-indexed into canonical Regime order so that
         # A.loc["risk_on", "crisis"] reads as P(risk_on today -> crisis tomorrow).
-        a = self.model.transmat_
+        a = model.transmat_
         trans = pd.DataFrame(
             [[a[raw_index[Regime(i)], raw_index[Regime(j)]] for j in regimes] for i in regimes],
             index=regimes,
@@ -369,7 +370,7 @@ class HMMRegimeModel:
         )
 
         means = pd.DataFrame(
-            [self.model.means_[raw_index[Regime(r)]] for r in regimes],
+            [model.means_[raw_index[Regime(r)]] for r in regimes],
             index=regimes,
             columns=HMM_FEATURES,
         )
@@ -408,6 +409,22 @@ class HMMRegimeModel:
         vec = vec / vec.sum()
         return np.clip(vec, 0.0, None) / np.clip(vec, 0.0, None).sum()
 
-    def _require_fitted(self) -> None:
+    def _fitted(self) -> GaussianHMM:
+        """Return the fitted model, or raise if ``fit`` has not run yet.
+
+        Returning the narrowed (non-None) model lets both the type checker and
+        the reader rely on it being present in the decoding methods.
+        """
         if self.model is None:
             raise RuntimeError("HMMRegimeModel.fit() must be called before use")
+        return self.model
+
+    @property
+    def train_index(self) -> pd.DatetimeIndex:
+        """The training window's DatetimeIndex (raises if not yet fitted).
+
+        Public accessor for the backtester's no-lookahead assertion, so callers
+        do not reach into the private ``_train_index`` attribute."""
+        if self._train_index is None:
+            raise RuntimeError("HMMRegimeModel.fit() must be called before use")
+        return self._train_index

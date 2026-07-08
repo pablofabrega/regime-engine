@@ -28,6 +28,8 @@ jobs:
         run: ruff check .
       - name: Format check
         run: ruff format --check .
+      - name: Type check
+        run: mypy backend
       - name: Tests
         run: pytest -q
 

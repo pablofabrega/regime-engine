@@ -62,3 +62,26 @@ select = ["E", "F", "I", "B", "UP", "N"]
 # in argument defaults — B008 flags that as a call-in-default, which is a false
 # positive here.
 "backend/api/*.py" = ["B008"]
+
+[tool.mypy]
+python_version = "3.11"
+files = ["backend"]
+warn_redundant_casts = true
+warn_unused_ignores = true
+no_implicit_optional = true
+
+# The scientific stack ships no type stubs (or only partial ones). We treat
+# these as untyped rather than vendoring stubs that would add their own noise;
+# our own signatures at the module boundaries stay checked.
+[[tool.mypy.overrides]]
+module = [
+  "pandas.*",
+  "scipy.*",
+  "sklearn.*",
+  "hmmlearn.*",
+  "statsmodels.*",
+  "cvxpy.*",
+  "yfinance.*",
+  "fredapi.*",
+]
+ignore_missing_imports = true

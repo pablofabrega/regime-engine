@@ -41,7 +41,12 @@ class PolygonProvider(DataProvider):
     )
     def fetch_ohlcv(self, ticker: str, start: date, end: date) -> pd.DataFrame:
         url = f"{_BASE}/v2/aggs/ticker/{ticker}/range/1/day/{start.isoformat()}/{end.isoformat()}"
-        params = {"adjusted": "true", "sort": "asc", "limit": 50000, "apiKey": self._key}
+        params: dict[str, str | int | None] = {
+            "adjusted": "true",
+            "sort": "asc",
+            "limit": 50000,
+            "apiKey": self._key,
+        }
         try:
             resp = httpx.get(url, params=params, timeout=30.0)
         except httpx.HTTPError as exc:
