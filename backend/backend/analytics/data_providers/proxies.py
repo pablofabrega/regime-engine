@@ -57,4 +57,5 @@ def hy_spread_proxy(fetcher: HistoricalDataFetcher, start: date, end: date) -> p
     raw = -np.log(ratio)
     baseline = raw.ewm(halflife=504, min_periods=252).mean()  # 2-yr half-life
     proxy = (raw - baseline).rename("hy_spread_proxy").astype(float)
-    return proxy.loc[str(start) : str(end)]
+    window = (proxy.index >= pd.Timestamp(start)) & (proxy.index <= pd.Timestamp(end))
+    return proxy.loc[window]

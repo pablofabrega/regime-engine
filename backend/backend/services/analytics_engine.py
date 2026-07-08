@@ -111,13 +111,13 @@ class AnalyticsEngine:
             posterior = {
                 r.value: float(b.hmm_filtered.loc[latest_idx, r.value]) for r in REGIME_ORDER
             }
-            label = max(posterior, key=posterior.get)
+            label = max(posterior, key=lambda k: posterior[k])
         elif model == "baseline_kmeans":
             latest_idx = b.kmeans_soft.dropna().index.max()
             posterior = {
                 r.value: float(b.kmeans_soft.loc[latest_idx, r.value]) for r in REGIME_ORDER
             }
-            label = max(posterior, key=posterior.get)
+            label = max(posterior, key=lambda k: posterior[k])
         elif model == "baseline_threshold":
             latest_idx = b.baseline_threshold.dropna().index.max()
             label = str(b.baseline_threshold.loc[latest_idx])
