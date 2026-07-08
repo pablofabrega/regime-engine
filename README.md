@@ -180,6 +180,13 @@ that is ever violated. Three strategies are compared (static 60/40, equal-weight
 regime-aware) with Sharpe (vs the 3M T-bill), Calmar, max drawdown, turnover, and
 **regime-conditional** Sharpe.
 
+Because a single out-of-sample path is one draw from a distribution, the backtest
+also reports whether the Sharpe gap between regime-aware and 60/40 is
+statistically real: a **Jobson-Korkie-Memmel** Sharpe-difference test (z, p) and a
+**circular block-bootstrap** 95% confidence interval on each strategy's Sharpe.
+It further deducts a linear turnover cost and reports the **break-even trading
+cost**, so the reader sees how much of any edge survives friction.
+
 ## Tradeoffs and limitations (read this)
 
 - **Regime detection ≠ profitable timing.** In our backtest the regime-aware
@@ -192,8 +199,9 @@ regime-aware) with Sharpe (vs the 3M T-bill), Calmar, max drawdown, turnover, an
 - **Non-stationarity** — parameters fit on history need not describe the future.
 - **Expected-return noise** — the optimizer's `mu` is a sample mean (noisy); the
   risk side is far more stable, which is why the product leans on risk framing.
-- **Transaction costs** — backtest returns are gross; turnover is reported so the
-  reader can haircut.
+- **Transaction costs** — headline returns are gross; the backtest additionally
+  reports net-of-cost returns at an assumed 10 bps per unit turnover and the
+  break-even cost, and market impact is still ignored.
 
 ## Future work
 

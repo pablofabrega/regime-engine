@@ -381,6 +381,7 @@ class Backtester:
             )
 
         notes = self._narrative(results, labels)
+        notes.extend(self._statistical_notes(results, rf_daily))
         if rf_note:
             notes.append(rf_note)
         return BacktestResult(
@@ -411,6 +412,71 @@ class Backtester:
                 "computed against a 0% risk-free rate."
             )
             return pd.Series(0.0, index=index), note
+
+    @staticmethod
+    def _statistical_notes(results: dict[str, StrategyResult], rf_daily: pd.Series) -> list[str]:
+        """Significance test, bootstrap CI, and cost adjustment for the headline
+        regime-aware vs static-60/40 comparison, phrased for the backtest page."""
+        from backend.analytics.backtest.statistics import (
+            block_bootstrap_sharpe_ci,
+            breakeven_cost_bps,
+            net_annualized_return,
+            sharpe_difference_test,
+        )
+
+        notes: list[str] = []
+        if "regime_aware" not in results or "static_60_40" not in results:
+            return notes
+        ra = results["regime_aware"]
+        bench = results["static_60_40"]
+
+        try:
+            t = sharpe_difference_test(ra.returns, bench.returns, rf_daily)
+            if t.p_value > 0.05:
+                verdict = "not statistically distinguishable from"
+            elif t.diff_annualized < 0:
+                verdict = "significantly below"
+            else:
+                verdict = "significantly above"
+            notes.append(
+                f"Regime-aware Sharpe {t.sharpe_a:.2f} vs {t.sharpe_b:.2f} for static 60/40: "
+                f"the difference is {verdict} the benchmark (Jobson-Korkie-Memmel "
+                f"z={t.z_stat:.2f}, p={t.p_value:.2f}, n={t.n_obs}). A single out-of-sample "
+                "path cannot separate skill from luck below that p-value."
+            )
+        except ValueError:
+            pass
+
+        try:
+            ci = block_bootstrap_sharpe_ci(ra.returns, rf_daily)
+            notes.append(
+                f"Regime-aware annualized Sharpe {ci.point:.2f}, 95% block-bootstrap CI "
+                f"[{ci.low:.2f}, {ci.high:.2f}]; the interval width shows how little a single "
+                "sample pins down risk-adjusted performance."
+            )
+        except ValueError:
+            pass
+
+        cost_bps = 10.0
+        ra_net = net_annualized_return(
+            ra.metrics["annualized_return"], ra.metrics["annualized_turnover"], cost_bps
+        )
+        bench_net = net_annualized_return(
+            bench.metrics["annualized_return"], bench.metrics["annualized_turnover"], cost_bps
+        )
+        be = breakeven_cost_bps(
+            ra.metrics["annualized_return"],
+            bench.metrics["annualized_return"],
+            ra.metrics["annualized_turnover"],
+            bench.metrics["annualized_turnover"],
+        )
+        be_txt = f"{be:.0f} bps" if np.isfinite(be) else "n/a (regime-aware does not trade more)"
+        notes.append(
+            f"At an assumed {cost_bps:.0f} bps per unit of turnover, net annualized return is "
+            f"{ra_net:+.1%} (regime-aware) vs {bench_net:+.1%} (60/40); break-even trading cost "
+            f"is {be_txt}."
+        )
+        return notes
 
     @staticmethod
     def _narrative(results: dict[str, StrategyResult], labels: pd.Series) -> list[str]:
