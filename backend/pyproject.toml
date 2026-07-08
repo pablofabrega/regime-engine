@@ -64,7 +64,9 @@ select = ["E", "F", "I", "B", "UP", "N"]
 "backend/api/*.py" = ["B008"]
 
 [tool.mypy]
-python_version = "3.11"
+# Matches the interpreter CI and local dev run on; needed so mypy parses the
+# 3.12-syntax type stubs shipped by recent numpy releases.
+python_version = "3.12"
 files = ["backend"]
 warn_redundant_casts = true
 warn_unused_ignores = true
